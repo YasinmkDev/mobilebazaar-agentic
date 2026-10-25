@@ -11,6 +11,49 @@ A full-stack, single-vendor mobile phone e-commerce store built for the Pakistan
 - **Admin Ops Console** — dashboard KPIs and revenue chart, order workflow, full catalogue CRUD (add / edit / delete devices with image upload), low-stock alerts
 - **Design** — 'SIGNAL' system: Paper / Ink / Signal Red, Space Grotesk + Doto + Space Mono, skeleton loading system, spotlight carousel, fully responsive
 
+## Screens
+
+![Home — desktop](docs/screenshots/home-desktop.png)
+*Home — desktop view*
+![Home — mobile](docs/screenshots/home-mobile.png)
+*Home — mobile view*
+![Shop — desktop](docs/screenshots/shop-desktop.png)
+*Shop — desktop view*
+![Shop — mobile](docs/screenshots/shop-mobile.png)
+*Shop — mobile view*
+![Phone detail — desktop](docs/screenshots/phone-detail-desktop.png)
+*Phone detail (Samsung Galaxy A56) — desktop view*
+![Phone detail — mobile](docs/screenshots/phone-detail-mobile.png)
+*Phone detail (Samsung Galaxy A56) — mobile view*
+![Cart — desktop](docs/screenshots/cart-desktop.png)
+*Cart — desktop view*
+![Cart — mobile](docs/screenshots/cart-mobile.png)
+*Cart — mobile view*
+![Checkout — desktop](docs/screenshots/checkout-desktop.png)
+*Checkout — desktop view*
+![Checkout — mobile](docs/screenshots/checkout-mobile.png)
+*Checkout — mobile view*
+![Order tracking — desktop](docs/screenshots/track-desktop.png)
+*Order tracking — desktop view*
+![Order tracking — mobile](docs/screenshots/track-mobile.png)
+*Order tracking — mobile view*
+![Admin login — desktop](docs/screenshots/admin-login-desktop.png)
+*Admin login — desktop view*
+![Admin login — mobile](docs/screenshots/admin-login-mobile.png)
+*Admin login — mobile view*
+![Admin dashboard — desktop](docs/screenshots/admin-desktop.png)
+*Admin dashboard — desktop view*
+![Admin dashboard — mobile](docs/screenshots/admin-mobile.png)
+*Admin dashboard — mobile view*
+![Admin orders — desktop](docs/screenshots/admin-orders-desktop.png)
+*Admin orders — desktop view*
+![Admin orders — mobile](docs/screenshots/admin-orders-mobile.png)
+*Admin orders — mobile view*
+![Admin products — desktop](docs/screenshots/admin-products-desktop.png)
+*Admin products — desktop view*
+![Admin products — mobile](docs/screenshots/admin-products-mobile.png)
+*Admin products — mobile view*
+
 ## Run locally
 ```
 npm install
