@@ -13,6 +13,8 @@ A full-stack, single-vendor mobile phone e-commerce store built for the Pakistan
 
 ## Screens
 
+> Header CSS defect fixed as part of this capture pass: the admin chart `.bar` rules in `app/globals.css` were scoped to `.bar-chart .bar` so the site header no longer renders as a 52px black box.
+
 ![Home — desktop](docs/screenshots/home-desktop.png)
 *Home — desktop view*
 ![Home — mobile](docs/screenshots/home-mobile.png)
