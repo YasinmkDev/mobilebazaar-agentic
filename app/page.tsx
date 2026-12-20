@@ -4,6 +4,7 @@ import { lowestPrice, emiMonthly } from "@/lib/types";
 import { formatPkr } from "@/lib/format";
 import { phoneImage } from "@/lib/images";
 import ProductCard from "@/components/ProductCard";
+import AssistantSection from "@/components/AssistantSection";
 import SpotlightCarousel from "@/components/SpotlightCarousel";
 import {
   ShieldCheck, PackageOpen, CreditCard, MousePointerClick, PackageCheck,
@@ -61,6 +62,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <AssistantSection />
 
       <div className="marquee" aria-hidden="true">
         <div className="marquee-track">
