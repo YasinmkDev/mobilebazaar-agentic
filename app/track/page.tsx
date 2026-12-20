@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { findOrder, loadOrders, ORDER_STEPS, PAYMENT_LABELS, type Order } from "@/lib/orders";
+import { findOrder, loadOrders, saveAllOrders, ORDER_STEPS, PAYMENT_LABELS, type Order } from "@/lib/orders";
 import { formatPkr } from "@/lib/format";
 import { PackageCheck } from "lucide-react";
 
@@ -15,8 +15,16 @@ function TrackInner() {
   const [recent, setRecent] = useState<Order[]>([]);
 
   useEffect(() => {
-    setRecent(loadOrders());
     const id = params.get("order");
+    const pay = params.get("payment");
+    // Verified gateway return updates the local copy of the order.
+    if (id && (pay === "paid" || pay === "pending" || pay === "failed" || pay === "cancelled")) {
+      const all = loadOrders().map((o) => o.id === id
+        ? { ...o, paymentStatus: (pay === "paid" ? "paid" : pay === "failed" || pay === "cancelled" ? "failed" : "pending") as Order["paymentStatus"] }
+        : o);
+      saveAllOrders(all);
+    }
+    setRecent(loadOrders());
     if (id) setOrder(findOrder(id));
   }, [params]);
 
@@ -34,7 +42,9 @@ function TrackInner() {
           <h1><PackageCheck size={27} aria-hidden="true" style={{ verticalAlign: -4, marginRight: 9 }} />Order placed — thank you, {order.customer.name.split(" ")[0]}!</h1>
           <p>Your order <strong>{order.id}</strong> is confirmed in our system. {order.payment === "cod"
             ? `Keep ${formatPkr(order.total)} ready — you pay the rider when it arrives.`
-            : "We will contact you shortly with payment details to complete verification."}</p>
+            : order.paymentStatus === "paid" ? "Payment received — thank you. We will pack your phone next."
+            : order.payment === "bank" ? "We will contact you shortly with bank details to complete verification."
+            : "Payment is still pending — if you completed it, it will confirm shortly; otherwise the store will contact you."}</p>
         </div>
       )}
       {!isNew && <h1>Track your order</h1>}
@@ -49,7 +59,7 @@ function TrackInner() {
       {order && (
         <div className="track-card">
           <h2>{order.id} — {order.items.map((i) => i.name).join(", ")}</h2>
-          <p className="tagline">Placed {new Date(order.placedAt).toLocaleString("en-PK")} · Deliver to {order.customer.city} · {PAYMENT_LABELS[order.payment]} · Total <span className="price">{formatPkr(order.total)}</span></p>
+          <p className="tagline">Placed {new Date(order.placedAt).toLocaleString("en-PK")} · Deliver to {order.customer.city} · {PAYMENT_LABELS[order.payment]}{order.paymentStatus && order.paymentStatus !== "cod" ? ` (${order.paymentStatus})` : ""} · Total <span className="price">{formatPkr(order.total)}</span></p>
           <ol className="timeline">
             {ORDER_STEPS.map((step, i) => (
               <li key={step} className={i <= order.statusIndex ? "done" : ""} aria-current={i === order.statusIndex ? "step" : undefined}>

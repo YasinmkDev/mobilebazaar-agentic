@@ -504,7 +504,7 @@ class AgentifiedSiteTest {
     // The cannot-do list keeps the agent honest about the store's limits.
     assert.ok(instructions.includes("phone repairs"));
     assert.ok(instructions.includes("trade-in"));
-    assert.ok(instructions.includes("No payment is taken on this site"));
+    assert.ok(instructions.includes("Never ask for card, wallet PIN"));
   }
 
   /**

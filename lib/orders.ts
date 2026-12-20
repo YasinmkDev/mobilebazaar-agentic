@@ -1,10 +1,13 @@
 export interface OrderItem { sku: string; name: string; variantLabel: string; pricePkr: number; qty: number; }
-export type PaymentMethod = "cod" | "jazzcash" | "easypaisa" | "bank";
+export type PaymentMethod = "cod" | "safepay" | "jazzcash" | "easypaisa" | "payfast" | "bank";
+export type PaymentStatus = "cod" | "pending" | "paid" | "failed";
 export interface Order {
   id: string;
   placedAt: string; // ISO
   customer: { name: string; phone: string; city: string; address: string; email?: string; note?: string };
   payment: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentRef?: string;
   items: OrderItem[];
   subtotal: number;
   delivery: number;
@@ -74,7 +77,9 @@ export function demoOrders(): Order[] {
 }
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   cod: "Cash on Delivery",
+  safepay: "Safepay",
   jazzcash: "JazzCash",
   easypaisa: "EasyPaisa",
+  payfast: "PayFast",
   bank: "Bank transfer",
 };

@@ -172,7 +172,7 @@ export default function AgentBridge() {
             delivery: `FREE on orders of ${formatPkr(FREE_DELIVERY_THRESHOLD)} or more, otherwise ${formatPkr(DELIVERY_FEE)}`,
             paymentMethods: Object.values(PAYMENT_LABELS),
             paymentNote:
-              "Cash on Delivery is paid to the rider. For JazzCash, EasyPaisa or bank transfer the store sends payment details after the order and confirms once payment is verified — no payment is taken on this site.",
+              "Cash on Delivery is paid to the rider. Online methods (Safepay, JazzCash, EasyPaisa, PayFast) are paid on the provider secure page at checkout; bank transfer details are sent by the store. The assistant never takes card or wallet details.",
             returns: "7-day return policy",
             ptaNote: "PTA status of every phone is verifiable via SMS 8484.",
             emiNote: "EMI figures shown are price divided by 12 months, for illustration; the store does not approve EMI plans on this site.",

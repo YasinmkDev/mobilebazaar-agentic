@@ -176,7 +176,7 @@ class SiteActions {
     return {
       name: "place_order",
       description:
-        "Place the order for the current cart. First ask the visitor for full name, mobile number, city, complete address and payment method. In the turn you call it, first call website_get_store_state and wait for its result: expectedVersion must be that cart version, and results from earlier turns are not kept. The browser asks the visitor to confirm items and total before anything runs. Cash on Delivery is paid to the rider; other methods get payment details from the store afterwards — no payment is taken here. Returns the order receipt, or ok false with the site's reason.",
+        "Place the order for the current cart. First ask the visitor for full name, mobile number, city, complete address and payment method. In the turn you call it, first call website_get_store_state and wait for its result: expectedVersion must be that cart version, and results from earlier turns are not kept. The browser asks the visitor to confirm items and total before anything runs. Cash on Delivery is paid to the rider; online methods are paid on the provider secure page at checkout — never ask for card or wallet details here. Returns the order receipt, or ok false with the site's reason.",
       effect: "irreversible",
       inputSchema: {
         type: "object",
@@ -190,7 +190,7 @@ class SiteActions {
           email: str("Email for the receipt, only if the visitor gave one.", { maxLength: 120 }),
           note: str("Delivery note, only if the visitor gave one.", { maxLength: 200 }),
           payment: str("Payment method the visitor chose.", {
-            enum: ["cod", "jazzcash", "easypaisa", "bank"],
+            enum: ["cod", "safepay", "jazzcash", "easypaisa", "payfast", "bank"],
           }),
           expectedVersion: {
             type: "integer", minimum: 0,

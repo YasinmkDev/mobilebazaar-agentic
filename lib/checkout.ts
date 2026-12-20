@@ -73,6 +73,7 @@ export function placeOrder(
       note: form.note?.trim() || undefined,
     },
     payment,
+    paymentStatus: payment === "cod" ? "cod" : "pending",
     items: items.map(({ phone, variant, qty }) => ({
       sku: variant.sku,
       name: `${phone.brand} ${phone.model}`,

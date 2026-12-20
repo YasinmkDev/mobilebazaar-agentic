@@ -244,11 +244,32 @@ button { font: inherit; cursor: pointer; }
 .form-card input:focus, .form-card textarea:focus { border-color: var(--ink); outline: none; }
 .form-card input[aria-invalid="true"], .form-card textarea[aria-invalid="true"] { border-color: var(--signal); }
 .field-error { color: var(--signal); font-size: 13px; font-weight: 600; display: block; margin-top: 5px; }
+/* Payment selection — grouped radio accordion (Baymard pattern) */
+.pay-selector { display: grid; gap: 10px; }
+.pay-group-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 14px 0 0; }
+.pay-group-label:first-child { margin-top: 0; }
 .pay-options { display: grid; gap: 10px; }
-.pay-option { display: flex !important; gap: 10px; align-items: flex-start; border: 1.5px solid var(--hairline); border-radius: 14px; padding: 14px; margin-bottom: 0 !important; cursor: pointer; }
-.pay-option.selected { border-color: var(--ink); background: var(--wash); }
-.pay-option input { width: 20px; height: 20px; margin-top: 2px !important; accent-color: var(--ink); }
-.pay-option small { display: block; color: var(--muted); font-weight: 400; margin-top: 2px; }
+.pay-card { display: flex !important; gap: 14px; align-items: flex-start; border: 1.5px solid var(--hairline); border-radius: 16px; padding: 16px; margin-bottom: 0 !important; cursor: pointer; background: var(--card); transition: border-color .18s var(--ease), background .18s var(--ease), box-shadow .18s var(--ease); }
+.pay-card:hover { border-color: #cfcfcf; }
+.pay-card.selected { border-color: var(--ink); background: var(--wash); box-shadow: 0 1px 0 var(--ink); }
+.pay-card.disabled { cursor: not-allowed; opacity: .62; background: var(--paper); }
+.pay-card input { position: absolute; opacity: 0; pointer-events: none; }
+.pay-card:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+.pay-mark { flex: 0 0 auto; width: 46px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+.pay-main { flex: 1 1 auto; min-width: 0; }
+.pay-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pay-title strong { font-size: 16px; letter-spacing: -0.01em; }
+.pay-badge { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; background: var(--signal); color: #fff; border-radius: 999px; padding: 3px 8px; }
+.pay-badge.muted-badge { background: var(--wash); color: var(--muted); border: 1px solid var(--hairline); }
+.pay-badge.sandbox-badge { background: #fff7e8; color: #92580a; border: 1px solid #f0d9ae; }
+.pay-main small { display: block; color: var(--muted); font-weight: 400; margin-top: 2px; font-size: 14px; }
+.pay-how { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hairline); font-size: 14px; font-weight: 400; line-height: 1.5; color: #333; }
+.pay-radio { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #c9c9c9; margin-top: 4px; position: relative; transition: border-color .18s var(--ease); }
+.pay-card.selected .pay-radio { border-color: var(--ink); }
+.pay-card.selected .pay-radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--ink); }
+.pay-trust { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 6px 0 0; }
+.pay-trust svg { flex: 0 0 auto; margin-top: 2px; }
+@media (max-width: 560px) { .pay-card { padding: 14px; gap: 12px; } .pay-mark { width: 42px; height: 32px; } }
 .success-banner { background: var(--ink); color: #fff; border-radius: var(--radius); padding: 22px 24px; margin-bottom: 20px; }
 .success-banner h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
 .success-banner p { color: #c9c9c9; }

@@ -1,10 +1,12 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart, deliveryFor } from "@/lib/cart";
 import { formatPkr } from "@/lib/format";
-import { PAYMENT_LABELS, type PaymentMethod } from "@/lib/orders";
+import { type PaymentMethod } from "@/lib/orders";
+import { paymentMeta } from "@/lib/payments";
+import PaymentSelector, { type MethodStates } from "@/components/PaymentSelector";
 import { validateCheckout, placeOrder } from "@/lib/checkout";
 
 interface Errors { [k: string]: string }
@@ -14,6 +16,16 @@ export default function CheckoutPage() {
   const router = useRouter();
   const delivery = deliveryFor(subtotal);
   const [payment, setPayment] = useState<PaymentMethod>("cod");
+  const [methodStates, setMethodStates] = useState<MethodStates>({});
+  const [payError, setPayError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    fetch("/api/payments/methods").then((r) => r.json()).then((d) => {
+      const map: MethodStates = {};
+      for (const m of d.methods ?? []) map[m.id as PaymentMethod] = { configured: m.configured, sandbox: m.sandbox };
+      setMethodStates(map);
+    }).catch(() => { /* COD + bank still work */ });
+  }, []);
   const [errors, setErrors] = useState<Errors>({});
   const [form, setForm] = useState({ name: "", phone: "", city: "", address: "", email: "", note: "" });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -29,21 +41,45 @@ export default function CheckoutPage() {
     );
   }
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const errs = validateCheckout(form);
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
+    setPayError(""); setBusy(true);
 
     const order = placeOrder(items, subtotal, form, payment);
     clear();
-    router.push(`/track?order=${order.id}&new=1`);
+    const meta = paymentMeta(payment);
+    if (!meta.online) { router.push(`/track?order=${order.id}&new=1`); return; }
+
+    // Online: ask the server for a hosted-checkout session, then hand over.
+    try {
+      const res = await fetch("/api/payments/session", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ method: payment, orderId: order.id, amountPkr: order.total,
+          customer: { name: form.name, phone: form.phone, email: form.email || undefined } }),
+      });
+      const data = await res.json();
+      if (!data.ok) { setBusy(false); setPayError(data.reason); router.push(`/track?order=${order.id}&new=1&payment=pending`); return; }
+      if (data.kind === "redirect") { window.location.href = data.url; return; }
+      const f = document.createElement("form");
+      f.method = "POST"; f.action = data.url;
+      for (const [k, v] of Object.entries(data.fields as Record<string, string>)) {
+        const input = document.createElement("input");
+        input.type = "hidden"; input.name = k; input.value = v; f.appendChild(input);
+      }
+      document.body.appendChild(f); f.submit();
+    } catch {
+      setBusy(false);
+      router.push(`/track?order=${order.id}&new=1&payment=pending`);
+    }
   };
 
   return (
     <div className="wrap section">
       <h1>Checkout</h1>
-      <p className="sub">Guest checkout · 6 short fields · all costs already included. No account, no card, no surprise fees.</p>
+      <p className="sub">Guest checkout · 6 short fields · all costs already included. No account, no surprise fees.</p>
       <form className="cart-layout" onSubmit={submit} noValidate>
         <div className="form-card">
           <h2>Where do we deliver?</h2>
@@ -72,17 +108,8 @@ export default function CheckoutPage() {
           </label>
 
           <h2 style={{ marginTop: 26 }}>How will you pay?</h2>
-          <div className="pay-options" role="radiogroup" aria-label="Payment method">
-            {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((m) => (
-              <label key={m} className={"pay-option" + (payment === m ? " selected" : "")}>
-                <input type="radio" name="payment" checked={payment === m} onChange={() => setPayment(m)} />
-                <span><strong>{PAYMENT_LABELS[m]}</strong>
-                  <small>{m === "cod" ? "Pay the rider when your phone arrives. Safest, most popular."
-                    : "We will send payment details; your order is confirmed once payment is verified."}</small>
-                </span>
-              </label>
-            ))}
-          </div>
+          <PaymentSelector value={payment} states={methodStates} onChange={setPayment} />
+          {payError && <p className="field-error" role="alert">{payError}</p>}
         </div>
 
         <aside className="summary-card" aria-label="Order summary">
@@ -97,8 +124,8 @@ export default function CheckoutPage() {
             <div><dt>Delivery</dt><dd className="price">{delivery === 0 ? "FREE" : formatPkr(delivery)}</dd></div>
             <div className="total-row"><dt>{payment === "cod" ? "Pay on delivery" : "Total"}</dt><dd className="price">{formatPkr(subtotal + delivery)}</dd></div>
           </dl>
-          <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
-            Place order — {formatPkr(subtotal + delivery)}
+          <button type="submit" className="btn btn-primary" style={{ width: "100%" }} disabled={busy}>
+            {busy ? "Placing order…" : `${paymentMeta(payment).cta} · ${formatPkr(subtotal + delivery)}`}
           </button>
           <p className="hint">By placing this order you agree to our 7-day return policy. PTA status of every phone is verifiable via SMS 8484.</p>
         </aside>

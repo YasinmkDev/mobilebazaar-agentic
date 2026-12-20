@@ -16,7 +16,7 @@ export default function Footer() {
         </div>
         <div>
           <h4>Payments</h4>
-          <ul><li>Cash on Delivery</li><li>JazzCash / EasyPaisa (verification)</li><li>Bank transfer</li></ul>
+          <ul><li>Cash on Delivery</li><li>Safepay · JazzCash · EasyPaisa · PayFast</li><li>Bank transfer</li></ul>
         </div>
       </div>
     </footer>
