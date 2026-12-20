@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "check:network": "node ../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs public/mobilebazaar_assistant.hocon --manifest public/agent-manifest.json --check"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
