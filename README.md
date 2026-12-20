@@ -5,6 +5,54 @@ A full-stack, single-vendor mobile phone e-commerce store built for the Pakistan
 **Stack:** Next.js 15 (App Router) · TypeScript · Supabase (PostgreSQL, Auth, RLS) · Vercel-ready
 **Market features:** PKR pricing, PTA-approved badges, EMI / monthly instalment display, Cash on Delivery + simulated JazzCash / EasyPaisa, compare-up-to-3 phones, faceted filters.
 
+## Open Agentic Web
+
+MobileBazaar is an **agentic website** conforming to the
+[Open Agentic Web spec](https://github.com/cognizant-ai-labs/agentic-web)
+(Cognizant Open Agentic Web Challenge). One assistant helps shoppers find,
+compare and order PTA-approved phones with Cash on Delivery — and other
+agent websites can call it.
+
+- **Network URL:** `https://<deployment>/mobilebazaar_assistant`
+  (folder holding `agent-manifest.json` + network name)
+- **Published files:** `public/mobilebazaar_assistant.network.json`
+  (generated from the `.hocon` source — never hand-edit),
+  `public/agent-manifest.json`, `public/links.json`, `public/runtime/`
+  (spec runtime, unmodified), `public/bridge/` for cross-site calls.
+- **Tools:** `get_store_state`, `search_phones`, `get_phone`,
+  `compare_phones`, `add_to_cart`, `set_cart`, `place_order`
+  (irreversible — browser confirmation dialog), `track_order`
+  (order code + mobile must match).
+- **Shared with other agent sites:** catalogue search / details / compare
+  only (`callerOrigins: ["*"]` — public facts). Cart, ordering and
+  tracking stay on this site.
+- **Keys:** BYOK. Visitors add their own provider key in the assistant's
+  AI model settings; it stays in their browser. Default router: Otari.
+- **Grounding:** facts only from tool results; SKU/slug/brand arguments
+  are schema enums generated from the catalogue, so the model cannot
+  invent a phone. The agent declines repairs, trade-in, coupons, EMI
+  approval and other customers' orders.
+
+### Develop
+
+```bash
+npm install
+npm run dev
+npm test            # 21 tests: network, tools, dialog, bridge, budget
+node scripts/gen-catalogue-index.mjs   # after changing the seed catalogue
+```
+
+Rebuild the network after editing `public/mobilebazaar_assistant.hocon`
+with the spec skill's `build_network.mjs`, then re-run tests.
+
+### Deploy (Vercel)
+
+Environment variables (from `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` (or `..._PUBLISHABLE_KEY`),
+`SUPABASE_SERVICE_ROLE_KEY` (server-only). Without them the bundled seed
+catalogue serves. CORS for the public agent files and the sandbox-worker
+CSP are set in `next.config.ts`; do not add framing blocks on `bridge/`.
+
 ## Highlights
 - **Storefront** — 25 phones / 48 variants, live catalogue from Supabase with a bundled-seed fallback, product pages with variant pricing, EMI calculator and spec tables
 - **Commerce** — cart, guest checkout with Pakistani mobile validation, order confirmation and a customer tracking timeline
