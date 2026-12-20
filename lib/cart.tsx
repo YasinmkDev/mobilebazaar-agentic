@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { PHONES } from "./products";
+import { getCatalogueClient } from "./catalog-client";
 import type { Phone } from "./types";
 
 export interface CartItem { sku: string; qty: number; }
@@ -23,10 +24,10 @@ interface CartApi {
 const Ctx = createContext<CartApi | null>(null);
 const KEY = "mobilebazaar-cart-v1";
 
-export function resolveItems(raw: CartItem[]): ResolvedItem[] {
+export function resolveItems(raw: CartItem[], phones: Phone[] = PHONES): ResolvedItem[] {
   const out: ResolvedItem[] = [];
   for (const item of raw) {
-    for (const phone of PHONES) {
+    for (const phone of phones) {
       const variant = phone.variants.find((v) => v.sku === item.sku);
       if (variant) { out.push({ phone, variant, qty: item.qty }); break; }
     }
@@ -37,6 +38,10 @@ export function resolveItems(raw: CartItem[]): ResolvedItem[] {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [raw, setRaw] = useState<CartItem[]>([]);
   const [loaded, setLoaded] = useState(false);
+  // Resolve cart SKUs against the same catalogue the storefront shows:
+  // seed first (instant, matches server render), then live Supabase.
+  const [phones, setPhones] = useState<Phone[]>(PHONES);
+  useEffect(() => { void getCatalogueClient().then(setPhones); }, []);
 
   useEffect(() => {
     try {
@@ -50,7 +55,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [raw, loaded]);
 
   const api = useMemo<CartApi>(() => {
-    const items = resolveItems(raw);
+    const items = resolveItems(raw, phones);
     return {
       items,
       count: items.reduce((s, i) => s + i.qty, 0),
@@ -67,7 +72,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       remove: (sku) => setRaw((prev) => prev.filter((i) => i.sku !== sku)),
       clear: () => setRaw([]),
     };
-  }, [raw]);
+  }, [raw, phones]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

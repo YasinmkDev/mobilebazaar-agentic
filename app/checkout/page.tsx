@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart, deliveryFor } from "@/lib/cart";
 import { formatPkr } from "@/lib/format";
-import { saveOrder, newOrderId, PAYMENT_LABELS, type Order, type PaymentMethod } from "@/lib/orders";
-import { recordOrderInSupabase } from "@/lib/orders-sync";
+import { PAYMENT_LABELS, type PaymentMethod } from "@/lib/orders";
+import { validateCheckout, placeOrder } from "@/lib/checkout";
 
 interface Errors { [k: string]: string }
 
@@ -31,31 +31,13 @@ export default function CheckoutPage() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const errs: Errors = {};
-    if (form.name.trim().length < 3) errs.name = "Please enter your full name.";
-    if (!/^0?3\d{9}$/.test(form.phone.replace(/[\s-]/g, ""))) errs.phone = "Enter a valid mobile number, e.g. 0345 1234567.";
-    if (form.city.trim().length < 2) errs.city = "Which city should we deliver to?";
-    if (form.address.trim().length < 10) errs.address = "Add a complete address — house, street and area — so the rider finds you first try.";
-    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) errs.email = "That email looks incomplete (email is optional).";
+    const errs = validateCheckout(form);
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
-    const id = newOrderId();
-    const order: Order = {
-      id, placedAt: new Date().toISOString(),
-      customer: { name: form.name.trim(), phone: form.phone.trim(), city: form.city.trim(), address: form.address.trim(), email: form.email.trim() || undefined, note: form.note.trim() || undefined },
-      payment,
-      items: items.map(({ phone, variant, qty }) => ({
-        sku: variant.sku, name: `${phone.brand} ${phone.model}`,
-        variantLabel: `${variant.storageGb}GB · ${variant.ramGb}GB RAM`,
-        pricePkr: variant.pricePkr, qty,
-      })),
-      subtotal, delivery, total: subtotal + delivery, statusIndex: 0,
-    };
-    saveOrder(order);
-    void recordOrderInSupabase(order); // mirror to the Supabase business record
+    const order = placeOrder(items, subtotal, form, payment);
     clear();
-    router.push(`/track?order=${id}&new=1`);
+    router.push(`/track?order=${order.id}&new=1`);
   };
 
   return (
