@@ -1,0 +1,17 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "mobilebazaar_assistant"
+      ],
+      "front_man": "mobilebazaar_assistant",
+      "network": "mobilebazaar_assistant",
+      "url": "mobilebazaar_assistant"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

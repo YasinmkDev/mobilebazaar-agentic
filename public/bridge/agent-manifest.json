@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "mobilebazaar_assistant"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

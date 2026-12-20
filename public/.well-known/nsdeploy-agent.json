@@ -1,0 +1,7 @@
+{
+  "available": false,
+  "front_man": "mobilebazaar_assistant",
+  "network": "mobilebazaar_assistant",
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}
